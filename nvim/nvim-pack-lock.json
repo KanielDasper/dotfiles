@@ -4,12 +4,8 @@
       "rev": "88cf19a3e206ffb1e92f08ab06f7085e6cfbf52a",
       "src": "https://github.com/KanielDasper/codepointer.nvim"
     },
-    "mini.completion": {
-      "rev": "8a36acb1bf6f927b6b6e35adcf84d82b940743d7",
-      "src": "https://github.com/nvim-mini/mini.completion"
-    },
     "nvim-lspconfig": {
-      "rev": "4648fd8ba5c678d7e2db75ae44ffac269bb589d8",
+      "rev": "be6090fa2c89e96c41a57daa7831e4061550ed2c",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "vim-fugitive": {
