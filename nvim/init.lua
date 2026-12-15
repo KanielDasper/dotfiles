@@ -2,42 +2,28 @@ vim.opt.wrap = false
 vim.opt.number = true
 vim.opt.undofile = true
 vim.opt.cursorline = true
-vim.opt.autocomplete = true
 vim.opt.smartcase = true
 vim.opt.ignorecase = true
 vim.opt.expandtab = true
 vim.opt.shiftwidth = 2
-vim.opt.pumheight = 10
-vim.opt.pummaxwidth = 40
 vim.opt.signcolumn = "yes"
-vim.opt.complete:append("o")
-vim.opt.clipboard:append("unnamedplus")
-vim.opt.completeopt:append("fuzzy,noselect")
+vim.opt.clipboard = "unnamedplus"
+vim.opt.grepprg = "rg --vimgrep --smart-case"
+vim.opt.completeopt = { "menuone", "fuzzy", "noselect", "popup" }
 
-vim.pack.add({
-  "https://github.com/KanielDasper/codepointer.nvim",
-  "https://github.com/neovim/nvim-lspconfig",
-  "https://github.com/tpope/vim-fugitive",
-})
-
-vim.keymap.set('ca', 'grep', 'silent! grep!')
-vim.keymap.set("n", "gd", vim.lsp.buf.definition)
-vim.keymap.set("n", "grf", vim.lsp.buf.format)
-vim.keymap.set('n', '-', '<Plug>(nvim-dir-up)')
-
+vim.cmd.colorscheme("catppuccin")
 vim.cmd.autocmd("QuickFixCmdPost grep copen")
 vim.cmd.autocmd("FileType directory setlocal bufhidden=delete")
 
-vim.lsp.enable({
-  "jdtls",
-  "jsonls",
-  "ruff",
-  "tombi",
-  "tsc",
-  "ty",
-})
+vim.keymap.set('ca', 'grep', 'silent! grep!')
+vim.keymap.set('n', '-', '<Plug>(nvim-dir-up)')
+vim.keymap.set("n", "gd", vim.lsp.buf.definition)
+vim.keymap.set("n", "gp", function()
+  local root = vim.fs.root(0, '.git')
+  if not root then return end
+  vim.fn.setreg("+", vim.fs.relpath(root, vim.fn.expand('%:p')) .. ':' .. vim.fn.line('.'))
+end)
 
-vim.opt.grepprg = "rg --vimgrep --smart-case"
 vim.opt.findfunc = function(arg)
   local files = vim.fn.systemlist({ "git", "ls-files", "--cached", "--others", "--exclude-standard" })
   if vim.v.shell_error ~= 0 then
@@ -46,4 +32,24 @@ vim.opt.findfunc = function(arg)
   return (arg == "" and files) or vim.fn.matchfuzzy(files, arg)
 end
 
-require("codepointer").setup({ keymap = "gp" })
+vim.api.nvim_create_autocmd('LspAttach', {
+  callback = function(ev)
+    local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+    if client:supports_method('textDocument/completion') then
+      client.server_capabilities.completionProvider.triggerCharacters =
+          vim.tbl_map(string.char, vim.fn.range(32, 126))
+      vim.lsp.completion.enable(true, client.id, ev.buf,
+        { autotrigger = true, convert = function() return { menu = '' } end })
+    end
+  end
+})
+
+vim.lsp.enable({
+  "jdtls",
+  "jsonls",
+  "lua_ls",
+  "ruff",
+  "tombi",
+  "tsc",
+  "ty",
+})
