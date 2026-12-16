@@ -11,7 +11,7 @@ vim.opt.clipboard = "unnamedplus"
 vim.opt.grepprg = "rg --vimgrep --smart-case"
 vim.opt.completeopt = { "menuone", "fuzzy", "noselect", "popup" }
 
-vim.cmd.colorscheme("catppuccin")
+vim.cmd.colorscheme("unokai")
 vim.cmd.autocmd("QuickFixCmdPost grep copen")
 vim.cmd.autocmd("FileType directory setlocal bufhidden=delete")
 
@@ -21,7 +21,8 @@ vim.keymap.set("n", "gd", vim.lsp.buf.definition)
 vim.keymap.set("n", "gp", function()
   local root = vim.fs.root(0, '.git')
   if not root then return end
-  vim.fn.setreg("+", vim.fs.relpath(root, vim.fn.expand('%:p')) .. ':' .. vim.fn.line('.'))
+  local pointer = vim.fs.relpath(root, vim.fn.expand('%:p')) .. ':' .. vim.fn.line('.')
+  vim.fn.setreg("+", pointer)
 end)
 
 vim.opt.findfunc = function(arg)
